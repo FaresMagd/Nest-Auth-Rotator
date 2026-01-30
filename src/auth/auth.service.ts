@@ -22,7 +22,7 @@ export class AuthService {
     }
 
     const newUser = await this.usersService.create(dto);
-    const tokens = this.updateTokens(newUser.id, newUser.email);
+    const tokens = await this.updateTokens(newUser.id, newUser.email);
     return tokens;
   }
  
@@ -37,14 +37,14 @@ export class AuthService {
       throw new ForbiddenException('Password is incorrect!');
     }
     
-    const tokens = this.updateTokens(user.id, user.email);
+    const tokens = await this.updateTokens(user.id, user.email);
     return tokens;
   }
 
   async logout(userId: string) {
     const user = await this.usersService.findOneWithHashedRt(userId);
     if(!user) throw new NotFoundException('User not found!');
-    if(!user.hashedRt) throw new NotFoundException('User is lougged out!');
+    if(!user.hashedRt) throw new NotFoundException('User is logged out!');
     
     await this.updateHashedRt(user.id, '');
     return { success: true };
